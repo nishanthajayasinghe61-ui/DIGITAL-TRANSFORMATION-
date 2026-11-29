@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sentence Ordering Practice - Sinhala & English</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            max-width: 880px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 8px;
+        }
+        p.subtitle {
+            text-align: center;
+            color: #555;
+            margin-bottom: 22px;
+            line-height: 1.5;
+        }
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 22px;
+            background: #ffffff;
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+        }
+        .tabs {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .tab-btn {
+            padding: 10px 20px;
+            font-size: 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            background-color: #dce4ec;
+            color: #2c3e50;
+            font-weight: bold;
+            transition: all 0.25s ease;
+        }
+        .tab-btn.active {
+            background-color: #2980b9;
+            color: #ffffff;
+            box-shadow: 0 2px 6px rgba(41, 128, 185, 0.35);
+        }
+        .stats-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .stat-box {
+            font-size: 16px;
+            font-weight: bold;
+            color: #2c3e50;
+            background-color: #ecf0f1;
+            padding: 8px 15px;
+            border-radius: 8px;
+            border: 1px solid #cfd8dc;
+        }
+        .sentence-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .sentence-item {
+            background-color: #ffffff;
+            border: 1px solid #dce1e6;
+            border-left: 5px solid #3498db;
+            border-radius: 10px;
+            padding: 14px 18px;
+            margin-bottom: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.04);
+            cursor: grab;
+            user-select: none;
+            transition: background-color 0.2s, transform 0.15s, border-color 0.2s;
+        }
+        .sentence-item:hover {
+            border-color: #2980b9;
+        }
+        .sentence-item:active {
+            cursor: grabbing;
+        }
+        .sentence-item.drag-over {
+            border-top: 3px solid #2980b9;
+            transform: scale(1.01);
+        }
+        .sentence-item.correct {
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+            border-left-color: #28a745;
+            color: #155724;
+        }
+        .sentence-item.incorrect {
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+            border-left-color: #dc3545;
+            color: #721c24;
+        }
+        .sentence-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-grow: 1;
+        }
+        .drag-handle {
+            color: #888;
+            font-size: 18px;
+            cursor: grab;
+        }
+        .sentence-text {
+            font-size: 16px;
+            line-height: 1.55;
+        }
+        .controls {
+            display: flex;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+        .move-btn {
+            background: #f0f4f8;
+            border: 1px solid #c5d0db;
+            border-radius: 6px;
+            padding: 6px 11px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            color: #2c3e50;
+            transition: background-color 0.2s;
+        }
+        .move-btn:hover {
+            background: #d5e0ea;
+        }
+        .action-bar {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-top: 25px;
+        }
+        .action-btn {
+            padding: 12px 22px;
+            font-size: 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            color: #ffffff;
+            transition: opacity 0.2s, transform 0.1s;
+        }
+        .action-btn:hover {
+            opacity: 0.92;
+            transform: translateY(-1px);
+        }
+        .check-btn { background-color: #27ae60; }
+        .shuffle-btn { background-color: #e67e22; }
+        .hint-btn { background-color: #8e44ad; }
+        #result-msg {
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            margin-top: 22px;
+            min-height: 30px;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Interactive Sentence Ordering Practice</h1>
+    <p class="subtitle">
+        වාක්‍ය ඇදගෙන යාමෙන් (Drag &amp; Drop) හෝ ඊතල (▲ ▼) බොත්තම් භාවිතයෙන් නිවැරදි අනුපිළිවෙලට සකසන්න.<br>
+        Digital Transformation in Public Administration (Sri Lanka)
+    </p>
+
+    <div class="top-bar">
+        <div class="tabs">
+            <button class="tab-btn active" id="tab-en" onclick="switchLang('en')">English Essay</button>
+            <button class="tab-btn" id="tab-si" onclick="switchLang('si')">සිංහල රචනාව</button>
+        </div>
+        <div class="stats-group">
+            <div class="stat-box">⏱️ කාලය: <span id="timer-display">00:00</span></div>
+            <div class="stat-box">✅ ලකුණු: <span id="score-display">0/12</span></div>
+        </div>
+    </div>
+
+    <ul id="sentence-list" class="sentence-list"></ul>
+
+    <div class="action-bar">
+        <button class="action-btn check-btn" onclick="checkOrder()">Check Answers (පරීක්ෂා කරන්න)</button>
+        <button class="action-btn hint-btn" onclick="placeFirstCorrect()">Place Next Correct (ඊළඟ නිවැරදි වාක්‍යය යොදන්න)</button>
+        <button class="action-btn shuffle-btn" onclick="initGame()">Shuffle Again (නැවත මාරු කරන්න)</button>
+    </div>
+
+    <div id="result-msg"></div>
+
+    <script>
+        const essays = {
+            en: [
+                "Digital transformation serves as the primary foundation for modernizing public administration.",
+                "It integrates information technology into traditional government functions to overcome challenges such as manual documentation and bureaucratic delays.",
+                "Furthermore, digital transformation enhances public service delivery and minimizes administrative costs.",
+                "Functions such as issuing National Identity Cards, revenue collection, and processing passports are currently taking place online.",
+                "This technological integration significantly reduces physical queues and eliminates unnecessary paperwork.",
+                "Furthermore, it minimizes bribery and corruption.",
+                "As a result, digital governance strengthens trust between the public and the government.",
+                "Moreover, expanding digital services within Sri Lanka presents several challenges.",
+                "Notable among these are low levels of digital literacy among the rural population, financial barriers, and connectivity issues.",
+                "Additionally, numerous challenges arise, including the reluctance of government employees to adopt digital technology, cybersecurity threats, and outdated legal frameworks.",
+                "Ultimately, this serves as a vital mechanism for sustainable legal, economic, and administrative law reforms in Sri Lanka.",
+                "The state must take measures to provide digital facilities, formulate necessary legislation, and eliminate the digital divide."
+            ],
+            si: [
+                "රාජ්‍ය පරිපාලනය නවීකරණය කිරීම සඳහා ඩිජිටල් පරිවර්තනය මූලික පදනම ලෙස ක්‍රියා කරයි.",
+                "අතින් සිදු කරන ලේඛන කටයුතු සහ නිලධාරිවාදී ප්‍රමාදයන් වැනි අභියෝග ජය ගැනීම සඳහා එය සාම්ප්‍රදායික රාජ්‍ය කාර්යයන් සමඟ තොරතුරු තාක්ෂණය ඒකාබද්ධ කරයි.",
+                "තවද, ඩිජිටල් පරිවර්තනය මඟින් මහජන සේවා සැපයීම වැඩිදියුණු කරන අතර පරිපාලන වියදම් අවම කරයි.",
+                "ජාතික හැඳුනුම්පත් නිකුත් කිරීම, ආදායම් එකතු කිරීම සහ විදේශ ගමන් බලපත්‍ර සැකසීම වැනි කාර්යයන් මේ වන විට මාර්ගගතව (online) සිදු කෙරේ.",
+                "මෙම තාක්ෂණික ඒකාබද්ධ කිරීම මඟින් භෞතික පෝලිම් සැලකිය යුතු ලෙස අඩු කරන අතර අනවශ්‍ය ලිපි ලේඛන කටයුතු ඉවත් කරයි.",
+                "තවද, එය අල්ලස හා දූෂණය අවම කරයි.",
+                "එහි ප්‍රතිඵලයක් ලෙස, ඩිජිටල් පාලනය මහජනතාව සහ රජය අතර විශ්වාසය ශක්තිමත් කරයි.",
+                "එපමණක් නොව, ශ්‍රී ලංකාව තුළ ඩිජිටල් සේවා ව්‍යාප්ත කිරීමේදී අභියෝග කිහිපයක් මතු වේ.",
+                "ග්‍රාමීය ජනතාව අතර ඩිජිටල් සාක්ෂරතාව අඩු මට්ටමක පැවතීම, මූල්‍යමය බාධක සහ අන්තර්ජාල සම්බන්ධතා ගැටලු මේ අතර ප්‍රධාන වේ.",
+                "ඊට අමතරව, රාජ්‍ය සේවකයින් ඩිජිටල් තාක්ෂණය වැළඳ ගැනීමට දක්වන මැලිකම, සයිබර් ආරක්ෂණ තර්ජන සහ යල් පැන ගිය නීතිමය රාමු ඇතුළු තවත් අභියෝග රැසක් පැන නගී.",
+                "අවසාන වශයෙන්, ශ්‍රී ලංකාවේ තිරසාර නීතිමය, ආර්ථික සහ පරිපාලන නීති ප්‍රතිසංස්කරණ සඳහා මෙය අත්‍යවශ්‍ය යාන්ත්‍රණයක් ලෙස ක්‍රියා කරයි.",
+                "ඩිජිටල් පහසුකම් සැපයීමට, අවශ්‍ය නීති සම්පාදනය කිරීමට සහ ඩිජිටල් බෙදීම (digital divide) තුරන් කිරීමට රජය පියවර ගත යුතුය."
+            ]
+        };
+
+        let currentLang = 'en';
+        let dragSrcEl = null;
+        let timerInterval = null;
+        let secondsElapsed = 0;
+
+        function startTimer() {
+            stopTimer();
+            secondsElapsed = 0;
+            updateTimerDisplay();
+            timerInterval = setInterval(() => {
+                secondsElapsed++;
+                updateTimerDisplay();
+            }, 1000);
+        }
+
+        function stopTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }
+
+        function updateTimerDisplay() {
+            const mins = String(Math.floor(secondsElapsed / 60)).padStart(2, '0');
+            const secs = String(secondsElapsed % 60).padStart(2, '0');
+            document.getElementById('timer-display').textContent = `${mins}:${secs}`;
+        }
+
+        function getFormattedTime() {
+            const mins = Math.floor(secondsElapsed / 60);
+            const secs = secondsElapsed % 60;
+            return mins > 0 ? `මිනිත්තු ${mins} තත්පර ${secs}` : `තත්පර ${secs}`;
+        }
+
+        function switchLang(lang) {
+            currentLang = lang;
+            document.getElementById('tab-en').classList.toggle('active', lang === 'en');
+            document.getElementById('tab-si').classList.toggle('active', lang === 'si');
+            initGame();
+        }
+
+        function shuffleArray(array) {
+            let arr = array.map((text, index) => ({ text, correctIndex: index }));
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            if (arr.every((item, idx) => item.correctIndex === idx) && arr.length > 1) {
+                [arr[0], arr[1]] = [arr[1], arr[0]];
+            }
+            return arr;
+        }
+
+        function initGame() {
+            const list = document.getElementById('sentence-list');
+            const resultMsg = document.getElementById('result-msg');
+            list.innerHTML = '';
+            resultMsg.textContent = '';
+            document.getElementById('score-display').textContent = `0/${essays[currentLang].length}`;
+
+            const shuffled = shuffleArray(essays[currentLang]);
+
+            shuffled.forEach((item) => {
+                const li = document.createElement('li');
+                li.className = 'sentence-item';
+                li.draggable = true;
+                li.dataset.correctIndex = item.correctIndex;
+
+                li.innerHTML = `
+                    <div class="sentence-left">
+                        <span class="drag-handle" title="Drag">⋮⋮</span>
+                        <span class="sentence-text">${item.text}</span>
+                    </div>
+                    <div class="controls">
+                        <button class="move-btn" onclick="moveUp(this)" title="Move Up">▲</button>
+                        <button class="move-btn" onclick="moveDown(this)" title="Move Down">▼</button>
+                    </div>
+                `;
+
+                addDragEvents(li);
+                list.appendChild(li);
+            });
+
+            startTimer();
+        }
+
+        function moveUp(btn) {
+            const li = btn.closest('.sentence-item');
+            if (li.previousElementSibling) {
+                li.parentNode.insertBefore(li, li.previousElementSibling);
+                clearHighlights();
+            }
+        }
+
+        function moveDown(btn) {
+            const li = btn.closest('.sentence-item');
+            if (li.nextElementSibling) {
+                li.parentNode.insertBefore(li.nextElementSibling, li);
+                clearHighlights();
+            }
+        }
+
+        function clearHighlights() {
+            document.querySelectorAll('.sentence-item').forEach(item => {
+                item.classList.remove('correct', 'incorrect', 'drag-over');
+            });
+            document.getElementById('result-msg').textContent = '';
+        }
+
+        function addDragEvents(item) {
+            item.addEventListener('dragstart', function(e) {
+                dragSrcEl = this;
+                e.dataTransfer.effectAllowed = 'move';
+                this.style.opacity = '0.5';
+            });
+            item.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                e.dataTransfer.dropEffect = 'move';
+                if (this !== dragSrcEl) {
+                    this.classList.add('drag-over');
+                }
+            });
+            item.addEventListener('dragleave', function() {
+                this.classList.remove('drag-over');
+            });
+            item.addEventListener('drop', function(e) {
+                e.stopPropagation();
+                this.classList.remove('drag-over');
+                if (dragSrcEl && dragSrcEl !== this) {
+                    const list = this.parentNode;
+                    const items = Array.from(list.children);
+                    const srcIdx = items.indexOf(dragSrcEl);
+                    const targetIdx = items.indexOf(this);
+                    if (srcIdx < targetIdx) {
+                        list.insertBefore(dragSrcEl, this.nextSibling);
+                    } else {
+                        list.insertBefore(dragSrcEl, this);
+                    }
+                    clearHighlights();
+                }
+            });
+            item.addEventListener('dragend', function() {
+                this.style.opacity = '1';
+                document.querySelectorAll('.sentence-item').forEach(el => el.classList.remove('drag-over'));
+            });
+        }
+
+        function placeFirstCorrect() {
+            const list = document.getElementById('sentence-list');
+            const items = Array.from(list.children);
+            for (let targetIdx = 0; targetIdx < items.length; targetIdx++) {
+                const currentItem = items[targetIdx];
+                if (parseInt(currentItem.dataset.correctIndex) !== targetIdx) {
+                    const rightItem = items.find(el => parseInt(el.dataset.correctIndex) === targetIdx);
+                    if (rightItem) {
+                        list.insertBefore(rightItem, currentItem);
+                        clearHighlights();
+                        break;
+                    }
+                }
+            }
+        }
+
+        function checkOrder() {
+            const items = document.querySelectorAll('.sentence-item');
+            let score = 0;
+            items.forEach((item, index) => {
+                item.classList.remove('correct', 'incorrect');
+                if (parseInt(item.dataset.correctIndex) === index) {
+                    item.classList.add('correct');
+                    score++;
+                } else {
+                    item.classList.add('incorrect');
+                }
+            });
+
+            document.getElementById('score-display').textContent = `${score}/${items.length}`;
+            const resultMsg = document.getElementById('result-msg');
+            if (score === items.length) {
+                stopTimer();
+                resultMsg.style.color = '#27ae60';
+                resultMsg.textContent = `🎉 විශිෂ්ටයි! ඔබ ${getFormattedTime()} කින් වාක්‍ය ${items.length} ම නිවැරදිව සකස් කළා!`;
+            } else {
+                resultMsg.style.color = '#c0392b';
+                resultMsg.textContent = `වාක්‍ය ${items.length} න් ${score} ක් නිවැරදියි. රතු පැහැති වාක්‍ය නැවත සකසන්න.`;
+            }
+        }
+
+        initGame();
+    </script>
+</body>
+</html>
